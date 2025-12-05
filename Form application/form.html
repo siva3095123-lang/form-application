@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormFlow - Modern Form Application</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-dark: #3730a3;
+            --secondary-color: #f8fafc;
+            --text-color: #1e293b;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            min-height: 600px;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 35%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+            margin-right: 10px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .progress-container {
+            margin-bottom: 40px;
+        }
+
+        .progress-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .progress-steps {
+            list-style: none;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .progress-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 20px;
+            width: 2px;
+            height: 25px;
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-weight: 600;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+
+        .progress-step.active .step-number {
+            background-color: white;
+            color: var(--primary-color);
+        }
+
+        .progress-step.completed .step-number {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .step-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .step-info p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .sidebar-footer {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 20px;
+        }
+
+        /* Form Content Styles */
+        .form-content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-header {
+            margin-bottom: 30px;
+        }
+
+        .form-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .form-header p {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        /* Form Steps */
+        .form-step {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .form-step.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-form {
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .form-label .required {
+            color: var(--error-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--error-color);
+        }
+
+        .form-input.success {
+            border-color: var(--success-color);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Form Controls */
+        .form-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-prev {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+
+        .btn-prev:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-next, .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-next:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* Checkbox and Radio Styles */
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .checkbox-input, .radio-input {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(79, 70, 229, 0.02);
+        }
+
+        .file-upload i {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .file-upload p {
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .file-upload span {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .file-name {
+            margin-top: 15px;
+            font-size: 14px;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* Review Step */
+        .review-summary {
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-label {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .review-value {
+            font-weight: 500;
+            text-align: right;
+        }
+
+        /* Success Message */
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: none;
+        }
+
+        .success-message.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background-color: var(--success-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .success-icon i {
+            font-size: 40px;
+            color: white;
+        }
+
+        .success-message h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .success-message p {
+            color: var(--text-light);
+            font-size: 18px;
+            max-width: 500px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-container {
+                flex-direction: column;
+                max-width: 100%;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 30px 20px;
+            }
+
+            .progress-steps {
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .progress-step:not(:last-child)::after {
+                display: none;
+            }
+
+            .step-info {
+                display: none;
+            }
+
+            .step-number {
+                margin-right: 0;
+            }
+
+            .form-content {
+                padding: 30px 20px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <!-- Sidebar with progress -->
+        <div class="sidebar">
+            <div>
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="logo-text">FormFlow</div>
+                </div>
+
+                <div class="progress-container">
+                    <h3 class="progress-title">Application Progress</h3>
+                    <ul class="progress-steps">
+                        <li class="progress-step active" data-step="1">
+                            <div class="step-number">1</div>
+                            <div class="step-info">
+                                <h4>Personal Info</h4>
+                                <p>Your basic details</p>
+                            </div>
+                        </li>
+                        <li class="progress-step" data-step="2">
+                            <div class="step-number">2</div>
+                            <div class="step-info">
+                                <h4>Account Setup</h4>
+                                <p>Login credentials</p>
+                            </div>
+                        </li>
+                        <li class="progress-step" data-step="3">
+                            <div class="step-number">3</div>
+                            <div class="step-info">
+                                <h4>Preferences</h4>
+                                <p>Your interests</p>
+                            </div>
+                        </li>
+                        <li class="progress-step" data-step="4">
+                            <div class="step-number">4</div>
+                            <div class="step-info">
+                                <h4>Review & Submit</h4>
+                                <p>Final confirmation</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Your information is secure and encrypted</p>
+            </div>
+        </div>
+
+        <!-- Form Content -->
+        <div class="form-content">
+            <!-- Step 1: Personal Info -->
+            <div class="form-step active" id="step-1">
+                <div class="form-header">
+                    <h2>Personal Information</h2>
+                    <p>Please provide your basic personal details</p>
+                </div>
+
+                <form class="step-form" id="personal-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="first-name">First Name <span class="required">*</span></label>
+                            <input type="text" id="first-name" class="form-input" placeholder="Enter your first name">
+                            <div class="error-message" id="first-name-error">Please enter your first name</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="last-name">Last Name <span class="required">*</span></label>
+                            <input type="text" id="last-name" class="form-input" placeholder="Enter your last name">
+                            <div class="error-message" id="last-name-error">Please enter your last name</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" class="form-input" placeholder="example@domain.com">
+                        <div class="error-message" id="email-error">Please enter a valid email address</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone Number</label>
+                        <input type="tel" id="phone" class="form-input" placeholder="(123) 456-7890">
+                        <div class="error-message" id="phone-error">Please enter a valid phone number</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="dob">Date of Birth <span class="required">*</span></label>
+                        <input type="date" id="dob" class="form-input">
+                        <div class="error-message" id="dob-error">Please enter your date of birth</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <div class="radio-group">
+                            <label class="radio-item">
+                                <input type="radio" class="radio-input" name="gender" value="male" checked>
+                                Male
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" class="radio-input" name="gender" value="female">
+                                Female
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" class="radio-input" name="gender" value="other">
+                                Other
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" class="radio-input" name="gender" value="prefer-not-to-say">
+                                Prefer not to say
+                            </label>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="form-controls">
+                    <div></div> <!-- Empty div for alignment -->
+                    <button class="btn btn-next" id="next-to-step-2">Next Step <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Step 2: Account Setup -->
+            <div class="form-step" id="step-2">
+                <div class="form-header">
+                    <h2>Account Setup</h2>
+                    <p>Create your login credentials</p>
+                </div>
+
+                <form class="step-form" id="account-form">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username <span class="required">*</span></label>
+                        <input type="text" id="username" class="form-input" placeholder="Choose a username">
+                        <div class="error-message" id="username-error">Username must be at least 4 characters</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password <span class="required">*</span></label>
+                        <input type="password" id="password" class="form-input" placeholder="Create a strong password">
+                        <div class="error-message" id="password-error">Password must be at least 8 characters with letters and numbers</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirm-password">Confirm Password <span class="required">*</span></label>
+                        <input type="password" id="confirm-password" class="form-input" placeholder="Re-enter your password">
+                        <div class="error-message" id="confirm-password-error">Passwords do not match</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="security-question">Security Question <span class="required">*</span></label>
+                        <select id="security-question" class="form-input">
+                            <option value="" disabled selected>Select a security question</option>
+                            <option value="pet">What was your first pet's name?</option>
+                            <option value="school">What elementary school did you attend?</option>
+                            <option value="city">In what city were you born?</option>
+                            <option value="car">What was your first car?</option>
+                        </select>
+                        <div class="error-message" id="security-question-error">Please select a security question</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="security-answer">Security Answer <span class="required">*</span></label>
+                        <input type="text" id="security-answer" class="form-input" placeholder="Your answer">
+                        <div class="error-message" id="security-answer-error">Please provide an answer</div>
+                    </div>
+                </form>
+
+                <div class="form-controls">
+                    <button class="btn btn-prev" id="prev-to-step-1"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-next" id="next-to-step-3">Next Step <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Step 3: Preferences -->
+            <div class="form-step" id="step-3">
+                <div class="form-header">
+                    <h2>Preferences & Interests</h2>
+                    <p>Tell us about your preferences</p>
+                </div>
+
+                <form class="step-form" id="preferences-form">
+                    <div class="form-group">
+                        <label class="form-label" for="country">Country <span class="required">*</span></label>
+                        <select id="country" class="form-input">
+                            <option value="" disabled selected>Select your country</option>
+                            <option value="us">United States</option>
+                            <option value="ca">Canada</option>
+                            <option value="uk">United Kingdom</option>
+                            <option value="au">Australia</option>
+                            <option value="de">Germany</option>
+                            <option value="fr">France</option>
+                            <option value="jp">Japan</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div class="error-message" id="country-error">Please select your country</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Newsletter Preferences</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" id="news-promotions" checked>
+                                Promotions & Offers
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" id="news-updates" checked>
+                                Product Updates
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" id="news-newsletter">
+                                Weekly Newsletter
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" id="news-events">
+                                Event Invitations
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Communication Method</label>
+                        <div class="radio-group">
+                            <label class="radio-item">
+                                <input type="radio" class="radio-input" name="communication" value="email" checked>
+                                Email
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" class="radio-input" name="communication" value="phone">
+                                Phone
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" class="radio-input" name="communication" value="both">
+                                Both
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="profile-picture">Profile Picture (Optional)</label>
+                        <div class="file-upload" id="file-upload-area">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop your file here or click to browse</p>
+                            <span>Supports JPG, PNG up to 5MB</span>
+                            <div class="file-name" id="file-name"></div>
+                        </div>
+                        <input type="file" id="profile-picture" accept="image/*" style="display: none;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="comments">Additional Comments</label>
+                        <textarea id="comments" class="form-input" rows="4" placeholder="Any additional information or comments..."></textarea>
+                    </div>
+                </form>
+
+                <div class="form-controls">
+                    <button class="btn btn-prev" id="prev-to-step-2"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-next" id="next-to-step-4">Next Step <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Step 4: Review & Submit -->
+            <div class="form-step" id="step-4">
+                <div class="form-header">
+                    <h2>Review & Submit</h2>
+                    <p>Please review your information before submitting</p>
+                </div>
+
+                <div class="review-summary" id="review-summary">
+                    <!-- Review content will be populated by JavaScript -->
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" class="checkbox-input" id="terms-agreement">
+                        I agree to the <a href="#" style="color: var(--primary-color); text-decoration: none;">Terms of Service</a> and <a href="#" style="color: var(--primary-color); text-decoration: none;">Privacy Policy</a> <span class="required">*</span>
+                    </label>
+                    <div class="error-message" id="terms-error">You must agree to the terms to continue</div>
+                </div>
+
+                <div class="form-controls">
+                    <button class="btn btn-prev" id="prev-to-step-3"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-submit" id="submit-form">Submit Application <i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            <div class="success-message" id="success-message">
+                <div class="success-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h2>Application Submitted!</h2>
+                <p>Thank you for completing the form. Your application has been received successfully. We'll review your information and contact you within 3-5 business days.</p>
+                <button class="btn btn-next" id="new-application">Start New Application</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application state
+        const formState = {
+            currentStep: 1,
+            totalSteps: 4,
+            formData: {}
+        };
+
+        // DOM Elements
+        const steps = document.querySelectorAll('.form-step');
+        const progressSteps = document.querySelectorAll('.progress-step');
+        const nextButtons = document.querySelectorAll('.btn-next');
+        const prevButtons = document.querySelectorAll('.btn-prev');
+        const submitButton = document.getElementById('submit-form');
+        const newApplicationButton = document.getElementById('new-application');
+        const fileUploadArea = document.getElementById('file-upload-area');
+        const fileInput = document.getElementById('profile-picture');
+        const fileNameDisplay = document.getElementById('file-name');
+        const successMessage = document.getElementById('success-message');
+
+        // Initialize the application
+        function init() {
+            setupEventListeners();
+            updateProgress();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Next button click handlers
+            document.getElementById('next-to-step-2').addEventListener('click', () => validateAndGoToStep(1, 2));
+            document.getElementById('next-to-step-3').addEventListener('click', () => validateAndGoToStep(2, 3));
+            document.getElementById('next-to-step-4').addEventListener('click', () => validateAndGoToStep(3, 4));
+
+            // Previous button click handlers
+            document.getElementById('prev-to-step-1').addEventListener('click', () => goToStep(1));
+            document.getElementById('prev-to-step-2').addEventListener('click', () => goToStep(2));
+            document.getElementById('prev-to-step-3').addEventListener('click', () => goToStep(3));
+
+            // Submit button
+            submitButton.addEventListener('click', submitForm);
+
+            // New application button
+            newApplicationButton.addEventListener('click', resetForm);
+
+            // File upload
+            fileUploadArea.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileUpload);
+
+            // Input validation on blur
+            setupInputValidation();
+        }
+
+        // Navigate to a specific step
+        function goToStep(step) {
+            // Hide current step
+            document.getElementById(`step-${formState.currentStep}`).classList.remove('active');
+            progressSteps[formState.currentStep - 1].classList.remove('active');
+
+            // Show new step
+            formState.currentStep = step;
+            document.getElementById(`step-${step}`).classList.add('active');
+            progressSteps[step - 1].classList.add('active');
+
+            // Update progress bar
+            updateProgress();
+
+            // If going to review step, update review content
+            if (step === 4) {
+                updateReviewContent();
+            }
+        }
+
+        // Validate current step and go to next step
+        function validateAndGoToStep(currentStep, nextStep) {
+            if (validateStep(currentStep)) {
+                saveStepData(currentStep);
+                goToStep(nextStep);
+            }
+        }
+
+        // Validate a specific step
+        function validateStep(step) {
+            let isValid = true;
+
+            // Reset all error messages
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.remove('show');
+            });
+
+            // Reset all input borders
+            document.querySelectorAll('.form-input').forEach(el => {
+                el.classList.remove('error');
+            });
+
+            // Step 1 validation
+            if (step === 1) {
+                const firstName = document.getElementById('first-name').value.trim();
+                const lastName = document.getElementById('last-name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const dob = document.getElementById('dob').value;
+
+                if (!firstName) {
+                    showError('first-name', 'Please enter your first name');
+                    isValid = false;
+                }
+
+                if (!lastName) {
+                    showError('last-name', 'Please enter your last name');
+                    isValid = false;
+                }
+
+                if (!email) {
+                    showError('email', 'Please enter your email address');
+                    isValid = false;
+                } else if (!isValidEmail(email)) {
+                    showError('email', 'Please enter a valid email address');
+                    isValid = false;
+                }
+
+                if (!dob) {
+                    showError('dob', 'Please enter your date of birth');
+                    isValid = false;
+                }
+            }
+
+            // Step 2 validation
+            if (step === 2) {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                const securityQuestion = document.getElementById('security-question').value;
+                const securityAnswer = document.getElementById('security-answer').value.trim();
+
+                if (!username || username.length < 4) {
+                    showError('username', 'Username must be at least 4 characters');
+                    isValid = false;
+                }
+
+                if (!password || password.length < 8 || !/(?=.*[a-zA-Z])(?=.*\d)/.test(password)) {
+                    showError('password', 'Password must be at least 8 characters with letters and numbers');
+                    isValid = false;
+                }
+
+                if (password !== confirmPassword) {
+                    showError('confirm-password', 'Passwords do not match');
+                    isValid = false;
+                }
+
+                if (!securityQuestion) {
+                    showError('security-question', 'Please select a security question');
+                    isValid = false;
+                }
+
+                if (!securityAnswer) {
+                    showError('security-answer', 'Please provide an answer');
+                    isValid = false;
+                }
+            }
+
+            // Step 3 validation
+            if (step === 3) {
+                const country = document.getElementById('country').value;
+
+                if (!country) {
+                    showError('country', 'Please select your country');
+                    isValid = false;
+                }
+            }
+
+            return isValid;
+        }
+
+        // Save step data to formState
+        function saveStepData(step) {
+            if (step === 1) {
+                formState.formData.personal = {
+                    firstName: document.getElementById('first-name').value.trim(),
+                    lastName: document.getElementById('last-name').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    dob: document.getElementById('dob').value,
+                    gender: document.querySelector('input[name="gender"]:checked').value
+                };
+            } else if (step === 2) {
+                formState.formData.account = {
+                    username: document.getElementById('username').value.trim(),
+                    password: document.getElementById('password').value,
+                    securityQuestion: document.getElementById('security-question').value,
+                    securityAnswer: document.getElementById('security-answer').value.trim()
+                };
+            } else if (step === 3) {
+                const newsletterPrefs = [];
+                if (document.getElementById('news-promotions').checked) newsletterPrefs.push('Promotions & Offers');
+                if (document.getElementById('news-updates').checked) newsletterPrefs.push('Product Updates');
+                if (document.getElementById('news-newsletter').checked) newsletterPrefs.push('Weekly Newsletter');
+                if (document.getElementById('news-events').checked) newsletterPrefs.push('Event Invitations');
+
+                formState.formData.preferences = {
+                    country: document.getElementById('country').value,
+                    newsletterPrefs: newsletterPrefs,
+                    communication: document.querySelector('input[name="communication"]:checked').value,
+                    comments: document.getElementById('comments').value.trim(),
+                    profilePicture: fileNameDisplay.textContent || 'No file selected'
+                };
+            }
+        }
+
+        // Show error for a field
+        function showError(fieldId, message) {
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const inputElement = document.getElementById(fieldId);
+
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            inputElement.classList.add('error');
+            inputElement.focus();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            progressSteps.forEach((step, index) => {
+                const stepNumber = parseInt(step.dataset.step);
+                
+                // Remove all classes first
+                step.classList.remove('active', 'completed');
+                
+                // Mark previous steps as completed
+                if (stepNumber < formState.currentStep) {
+                    step.classList.add('completed');
+                }
+                
+                // Mark current step as active
+                if (stepNumber === formState.currentStep) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        // Update review content
+        function updateReviewContent() 
+            const reviewSummary = document.getElementById('review-summary');
+            let html = '';
+
+            if (formState.formData.personal) {
+                html += `
+                    <div class="review-item">
+                        <div class="review-label">Full Name</div>
+                        <div class="review-value">${formState.formData.personal.firstName} ${formState.formData.personal.lastName}</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-label">Email</div>
+                        <div class="review-value">${formState.formData.personal.email}</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-label">Phone</div>
+                        <div class="review-value">${formState.formData.personal.phone || 'Not provided'}</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-label">Date of Birth</div>
+                        <div class="review-value">${formatDate(formState.formData.personal.dob)}</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-label">Gender</div>
+                        <div class="review-value">${capitalizeFirstLetter(formState.formData.personal.gender)}</div>
+                    </div>
+                `;
+            }
+
+            if (formState.formData.account) {
+                html += `
+                    <div class="review-item">
+                        <div class="review-label">Username</div>
+                        <div class="review-value">${formState.formData.account.username}</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-label">Security Question</div>
+                        <div class="review-value">${getSecurityQuestionText(formState.formData.account.securityQuestion)}</div>
+                    </div>
+                `;
+            }
+
+            if (formState.formData.preferences) 
+                html += `
+                    <div class="review-item">
+                        <div class="review-label">Country</div>
+                        <div class="review-value">${getCountryName(formState.formData.preferences.country)}</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-label">Newsletter Preferences</div>
+                        <div class="review-value">${formState.formData.preferences.newsletterPrefs.join(', ') || 'None selected'}</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-label">Communication Method</div>
+                        <div class="review-value">${capitalizeFirstLetter(formState.formData.preferences.communication)}</div>
+                    </div>
+                    <div class="
